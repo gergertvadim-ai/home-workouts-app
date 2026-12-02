@@ -1,0 +1,9 @@
+{
+  "appId": "ru.vadim.homeworkouts",
+  "appName": "Домашние тренировки",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}
