@@ -3,859 +3,283 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Домашние тренировки</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-hover: #263349;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-dark: #0284c7;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 84px;
-    }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    header h1 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-    }
-    .stats-pill {
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      color: var(--accent);
-      font-weight: 600;
-    }
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 14px;
-      scrollbar-width: none;
-    }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab-btn {
-      flex: 0 0 auto;
-      background: var(--card);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .tab-btn.active {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: var(--accent);
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 10px;
-    }
-    .ex-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 0 0 4px 0;
-    }
-    .ex-meta {
-      font-size: 13px;
-      color: var(--accent);
-      font-weight: 500;
-    }
-    .sets-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 12px 0;
-    }
-    .set-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .set-btn.done {
-      background: var(--success);
-      border-color: var(--success);
-      color: #052e16;
-    }
-    .tech-block {
-      font-size: 13px;
-      line-height: 1.5;
-      color: #cbd5e1;
-      background: rgba(15, 23, 42, 0.5);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-top: 8px;
-    }
-    .tech-block p { margin: 4px 0; }
-    .err-text { color: #fca5a5; }
-    .links-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .link-btn {
-      flex: 1;
-      text-align: center;
-      text-decoration: none;
-      background: rgba(56, 189, 248, 0.12);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 8px 10px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .primary-btn {
-      width: 100%;
-      background: var(--success);
-      color: #052e16;
-      border: none;
-      border-radius: 14px;
-      padding: 14px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 6px;
-    }
-    .secondary-btn {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    /* Timer bar */
-    .timer-bar {
-      position: fixed;
-      bottom: 64px;
-      left: 0;
-      right: 0;
-      background: #1e293b;
-      border-top: 1px solid var(--border);
-      padding: 8px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 25;
-    }
-    .timer-display {
-      font-size: 18px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--warning);
-    }
-    .timer-controls { display: flex; gap: 6px; }
-    /* Bottom nav */
-    nav.bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 64px;
-      background: #0f172a;
-      border-top: 1px solid var(--border);
-      display: flex;
-      z-index: 30;
-    }
-    .nav-item {
-      flex: 1;
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      cursor: pointer;
-    }
-    .nav-item.active { color: var(--accent); }
-    /* Forms */
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .field label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .field input {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      color: var(--text);
-      font-size: 15px;
-    }
-    table.history-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    table.history-table th, table.history-table td {
-      padding: 8px 6px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-    table.history-table th { color: var(--muted); font-weight: 600; }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      background: rgba(34, 197, 94, 0.15);
-      color: var(--success);
-    }
-    .hidden { display: none !important; }
-  </style>
+  <title>Тренировки</title>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <header>
-    <h1>💪 Тренировки дома</h1>
-    <div class="stats-pill" id="completedCount">Выполнено: 0</div>
-  </header>
 
-  <div class="container">
-    <!-- TAB 1: WORKOUTS -->
-    <section id="view-workouts">
-      <div class="tabs" id="dayTabs">
-        <button class="tab-btn active" data-day="warmup">Разминка</button>
-        <button class="tab-btn" data-day="A">Тренировка А</button>
-        <button class="tab-btn" data-day="B">Тренировка Б</button>
-        <button class="tab-btn" data-day="C">Тренировка В</button>
-        <button class="tab-btn" data-day="rules">Правила</button>
-      </div>
-      <div id="workoutContent"></div>
-    </section>
-
-    <!-- TAB 2: BODY MEASUREMENTS -->
-    <section id="view-body" class="hidden">
-      <div class="card">
-        <h2 style="margin-top:0;font-size:17px;">📏 Новый замер тела</h2>
-        <div class="form-grid">
-          <div class="field">
-            <label>Дата</label>
-            <input type="date" id="mDate" />
-          </div>
-          <div class="field">
-            <label>Вес (кг)</label>
-            <input type="number" step="0.1" id="mWeight" placeholder="82.5" />
-          </div>
-          <div class="field">
-            <label>Плечи (см)</label>
-            <input type="number" step="0.5" id="mShoulders" placeholder="118" />
-          </div>
-          <div class="field">
-            <label>Грудь (см)</label>
-            <input type="number" step="0.5" id="mChest" placeholder="104" />
-          </div>
-          <div class="field" style="grid-column: span 2;">
-            <label>Талия (см)</label>
-            <input type="number" step="0.5" id="mWaist" placeholder="88" />
-          </div>
-        </div>
-        <button class="primary-btn" style="background:var(--accent);color:#0f172a;" onclick="saveMeasurement()">Сохранить замер</button>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-top:0;font-size:16px;">История замеров</h3>
-        <div style="overflow-x:auto;">
-          <table class="history-table">
-            <thead>
-              <tr>
-                <th>Дата</th>
-                <th>Вес</th>
-                <th>Плечи</th>
-                <th>Грудь</th>
-                <th>Талия</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody id="measurementsBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: HISTORY -->
-    <section id="view-history" class="hidden">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h2 style="margin:0;font-size:17px;">📅 Журнал тренировок</h2>
-          <button class="secondary-btn" onclick="resetCurrentChecks()">Сбросить галочки</button>
-        </div>
-        <div id="workoutHistoryList"></div>
-      </div>
-    </section>
-  </div>
-
-  <!-- REST TIMER -->
-  <div class="timer-bar">
+  <!-- 1. ЭКРАН ПРИВЕТСТВИЯ -->
+  <section id="screen-welcome" class="screen centered-screen">
+    <div class="eyebrow">Домашние тренировки</div>
+    <div class="welcome-quote-box">
+      <div style="font-size:32px;">⚡</div>
+      <p class="welcome-quote" id="welcome-phrase-text">Привет!</p>
+    </div>
     <div>
-      <span style="font-size:12px;color:var(--muted);display:block;">Таймер отдыха</span>
-      <span class="timer-display" id="timerDisplay">01:00</span>
+      <div class="welcome-progress-bar">
+        <div class="welcome-progress-fill"></div>
+      </div>
+      <button class="btn-primary" onclick="leaveWelcome()">Поехали</button>
     </div>
-    <div class="timer-controls">
-      <button class="secondary-btn" onclick="startTimer(30)">30с</button>
-      <button class="secondary-btn" onclick="startTimer(60)">60с</button>
-      <button class="secondary-btn" onclick="startTimer(90)">90с</button>
-      <button class="secondary-btn" onclick="stopTimer()">Стоп</button>
+  </section>
+
+  <!-- 2. ВЫБОР ПОЛА (ПЕРВЫЙ ЗАПУСК) -->
+  <section id="screen-gender" class="screen centered-screen hidden">
+    <div>
+      <div class="eyebrow">Настройка программы</div>
+      <h1 class="hero-title">Кто тренируется?</h1>
+      <p class="muted-text">Программа и снаряжение подстроятся под выбранный профиль. Изменить позже можно будет в настройках.</p>
+    </div>
+
+    <div class="gender-grid">
+      <button class="gender-card male" onclick="selectGender('male')">
+        <div class="gender-icon">🧔</div>
+        <div>
+          <div style="font-size:22px;font-weight:800;margin-bottom:4px;">Мужчина</div>
+          <div class="muted-text" style="font-size:14px;">3 тренировки в неделю: гантели 3 и 10 кг, штанга, скакалка</div>
+        </div>
+      </button>
+
+      <button class="gender-card female" onclick="selectGender('female')">
+        <div class="gender-icon">👩</div>
+        <div>
+          <div style="font-size:22px;font-weight:800;margin-bottom:4px;">Женщина</div>
+          <div class="muted-text" style="font-size:14px;">3 тренировки в неделю: утяжелители 1 кг, резинка, гантели, скакалка</div>
+        </div>
+      </button>
+    </div>
+
+    <div style="height:24px;"></div>
+  </section>
+
+  <!-- 4. ГЛАВНЫЙ ЭКРАН (ОЧЕРЕДЬ + СЧЁТЧИК НЕДЕЛИ) -->
+  <section id="screen-home" class="screen hidden">
+    <div style="margin-bottom:18px;">
+      <div class="eyebrow">Сегодня</div>
+      <h1 class="hero-title" style="margin-bottom:0;">Активность</h1>
+    </div>
+
+    <!-- Недельный счётчик -->
+    <div class="card">
+      <div class="week-header">
+        <div>
+          <div style="font-size:17px;font-weight:800;" id="week-counter-text">На этой неделе: 0 из 3</div>
+          <div class="muted-text" style="font-size:13px;">Счётчик обновляется в понедельник</div>
+        </div>
+        <div class="week-dots" id="week-dots"></div>
+      </div>
+      <div id="plan-done-badge" class="plan-done-badge hidden">✓ План недели выполнен</div>
+    </div>
+
+    <!-- Следующая тренировка по кругу -->
+    <div class="card">
+      <div class="eyebrow" id="home-workout-number">Тренировка 1 из 3</div>
+      <h2 class="section-title" id="home-workout-title">Тренировка</h2>
+      <div class="workout-meta-pills">
+        <span class="pill" id="home-workout-duration">⏱ ~38 мин</span>
+        <span class="pill" id="home-workout-gear">🎒 Инвентарь</span>
+      </div>
+      <button class="btn-primary" onclick="openGearPrep()">Начать тренировку</button>
+    </div>
+  </section>
+
+  <!-- 3.6. ЭКРАН ПОДГОТОВКИ СНАРЯЖЕНИЯ ПЕРЕД СТАРТОМ -->
+  <section id="screen-prep" class="screen centered-screen hidden">
+    <div>
+      <button class="btn-ghost" style="padding-left:0;margin-bottom:10px;" onclick="openTab('screen-home')">← Назад</button>
+      <div class="eyebrow">Подготовка</div>
+      <h1 class="hero-title">Понадобится:</h1>
+      <p class="muted-text" id="prep-workout-title" style="margin-bottom:18px;"></p>
+      <div id="prep-gear-list"></div>
+    </div>
+
+    <button class="btn-primary" onclick="beginWorkoutSession()">Всё готово, старт</button>
+  </section>
+
+  <!-- 5. ЭКРАН ТРЕНИРОВКИ (APPLE FITNESS STYLE) -->
+  <section id="screen-player" class="screen centered-screen hidden">
+    <div>
+      <div class="player-top">
+        <span class="eyebrow" id="player-phase" style="margin:0;">Разминка • 1 из 8</span>
+        <button class="btn-ghost" style="color:var(--danger);" onclick="abortWorkout()">Завершить</button>
+      </div>
+
+      <h2 class="section-title" id="player-ex-name" style="min-height:56px;">Упражнение</h2>
+      <div class="muted-text" id="player-ex-gear" style="font-size:14px;">Снаряжение</div>
+
+      <!-- Кольцевой индикатор прогресса и крупный таймер/счётчик -->
+      <div class="ring-wrapper">
+        <svg class="progress-ring" viewBox="0 0 220 220">
+          <circle cx="110" cy="110" r="98" stroke="#2c2c30" stroke-width="14" fill="none" />
+          <circle id="player-ring-circle" cx="110" cy="110" r="98" stroke="#a3e635" stroke-width="14" stroke-linecap="round" fill="none" />
+        </svg>
+        <div class="ring-center">
+          <div class="ring-big-value" id="ring-big-value">01:00</div>
+          <div class="ring-sub-label" id="ring-sub-label">Подход 1 из 3</div>
+        </div>
+      </div>
+
+      <!-- Отдельная кнопка схематичной иллюстрации и техники -->
+      <button class="btn-secondary" style="width:100%;" onclick="openTechniqueModal()">
+        📐 Схема и техника выполнения
+      </button>
+    </div>
+
+    <div>
+      <!-- Кнопка завершения подхода для упражнений на повторения -->
+      <button id="btn-complete-set" class="btn-primary" style="margin-bottom:10px;" onclick="handleStepActionComplete()">
+        ✓ Подход выполнен
+      </button>
+
+      <!-- Кнопки Пауза и Пропустить внизу экрана -->
+      <div class="player-controls">
+        <button id="btn-pause" class="btn-secondary" onclick="togglePausePlayer()">⏸ Пауза</button>
+        <button class="btn-secondary" onclick="skipCurrentExercise()">⏭ Пропустить</button>
+      </div>
+
+      <!-- Следующее упражнение -->
+      <div class="next-up-banner">
+        <div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);">Далее</div>
+          <div style="font-size:14px;font-weight:700;" id="player-next-name">Следующее упражнение</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5.6. ФИНАЛЬНЫЙ ЭКРАН ТРЕНИРОВКИ -->
+  <section id="screen-summary" class="screen centered-screen hidden">
+    <div>
+      <div class="eyebrow">Отличная работа</div>
+      <h1 class="hero-title">Тренировка завершена</h1>
+
+      <div class="card">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
+          <div class="card-elevated">
+            <div class="muted-text" style="font-size:12px;">Время</div>
+            <div style="font-size:26px;font-weight:800;color:var(--accent);" id="summary-time">38 мин</div>
+          </div>
+          <div class="card-elevated">
+            <div class="muted-text" style="font-size:12px;">Упражнений</div>
+            <div style="font-size:26px;font-weight:800;" id="summary-exercises">8</div>
+          </div>
+        </div>
+
+        <div class="card-elevated" style="margin-bottom:12px;">
+          <div class="muted-text" style="font-size:12px;">На этой неделе</div>
+          <div style="font-size:22px;font-weight:800;color:var(--accent);" id="summary-week">1 из 3</div>
+        </div>
+
+        <div style="font-size:15px;font-weight:700;" id="summary-next">Следующая тренировка: 2</div>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="closeSummaryToHome()">На главный экран</button>
+  </section>
+
+  <!-- НАСТРОЙКИ, ЗАМЕРЫ И СКРЫТОЕ МЕНЮ ВСЕХ ТРЕНИРОВОК -->
+  <section id="screen-settings" class="screen hidden">
+    <div style="margin-bottom:18px;">
+      <div class="eyebrow">Профиль и прогресс</div>
+      <h1 class="hero-title" style="margin-bottom:0;">Настройки</h1>
+    </div>
+
+    <!-- Смена пола -->
+    <div class="card">
+      <div style="font-size:17px;font-weight:800;margin-bottom:6px;">Кто тренируется</div>
+      <p class="muted-text" style="font-size:13px;margin-top:0;">При смене пола очередь начнётся с тренировки 1, а недельный счётчик обнулится.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button id="set-gender-male" class="btn-secondary" onclick="changeGenderInSettings('male')">🧔 Мужчина</button>
+        <button id="set-gender-female" class="btn-secondary" onclick="changeGenderInSettings('female')">👩 Женщина</button>
+      </div>
+    </div>
+
+    <!-- Замеры тела -->
+    <div class="card">
+      <div style="font-size:17px;font-weight:800;margin-bottom:12px;">📏 Вес и объёмы</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Дата</label>
+          <input type="date" id="mDate" />
+        </div>
+        <div class="field">
+          <label>Вес (кг)</label>
+          <input type="number" step="0.1" id="mWeight" placeholder="80.0" />
+        </div>
+        <div class="field">
+          <label>Плечи (см)</label>
+          <input type="number" step="0.5" id="mShoulders" placeholder="118" />
+        </div>
+        <div class="field">
+          <label>Грудь (см)</label>
+          <input type="number" step="0.5" id="mChest" placeholder="102" />
+        </div>
+        <div class="field" style="grid-column: span 2;">
+          <label>Талия (см)</label>
+          <input type="number" step="0.5" id="mWaist" placeholder="84" />
+        </div>
+      </div>
+      <button class="btn-primary" onclick="saveMeasurement()">Сохранить замер</button>
+
+      <div style="overflow-x:auto;margin-top:14px;">
+        <table class="metrics-table">
+          <thead>
+            <tr>
+              <th>Дата</th>
+              <th>Вес</th>
+              <th>Плечи</th>
+              <th>Грудь</th>
+              <th>Талия</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="measurements-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Скрытое меню: Все тренировки (без сдвига очереди, п. 4.7) -->
+    <div class="card">
+      <button class="btn-secondary" style="width:100%;justify-content:space-between;" onclick="toggleAllWorkoutsList()">
+        <span>📋 Все тренировки (просмотр)</span>
+        <span>▾</span>
+      </button>
+      <div id="all-workouts-wrapper" class="hidden" style="margin-top:12px;">
+        <p class="muted-text" style="font-size:12px;margin-top:0;">Ручной запуск из этого списка не сдвигает основную очередь.</p>
+        <div id="all-workouts-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- МОДАЛЬНОЕ ОКНО СХЕМАТИЧНОЙ ИЛЛЮСТРАЦИИ И ТЕХНИКИ -->
+  <div id="technique-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeTechniqueModal()">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <h3 style="margin:0;font-size:19px;font-weight:800;" id="modal-ex-title">Упражнение</h3>
+        <button class="btn-ghost" style="font-size:20px;" onclick="closeTechniqueModal()">✕</button>
+      </div>
+      <div style="font-size:13px;font-weight:700;color:var(--accent);margin-top:4px;" id="modal-ex-gear">Снаряжение</div>
+      <div class="svg-stage" id="modal-svg-stage"></div>
+      <p style="font-size:15px;line-height:1.5;color:#e5e5ea;margin:10px 0 16px;" id="modal-ex-tech"></p>
+      <button class="btn-primary" onclick="closeTechniqueModal()">Понятно</button>
     </div>
   </div>
 
-  <!-- BOTTOM NAVIGATION -->
-  <nav class="bottom-nav">
-    <button class="nav-item active" onclick="switchSection('workouts', this)">
-      <span>🏋️</span><span>Программа</span>
+  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+  <nav id="bottom-tabbar" class="tabbar hidden">
+    <button class="tabbar-btn active" data-target="screen-home" onclick="openTab('screen-home')">
+      <span style="font-size:20px;">🔥</span>
+      <span>Тренировка</span>
     </button>
-    <button class="nav-item" onclick="switchSection('body', this)">
-      <span>📏</span><span>Вес и объёмы</span>
-    </button>
-    <button class="nav-item" onclick="switchSection('history', this)">
-      <span>📊</span><span>Журнал</span>
+    <button class="tabbar-btn" data-target="screen-settings" onclick="openTab('screen-settings')">
+      <span style="font-size:20px;">⚙️</span>
+      <span>Настройки и замеры</span>
     </button>
   </nav>
 
-  <script>
-    const PROGRAM = {
-      warmup: {
-        title: "Разминка перед каждой тренировкой (5–7 мин)",
-        subtitle: "Подготовка суставов, связок и ЦНС перед нагрузкой",
-        exercises: [
-          {
-            id: "w1",
-            name: "Суставная разминка сверху вниз",
-            gear: "Без инвентаря",
-            params: "8–10 вращений в каждую сторону",
-            sets: 1,
-            tech: "Шея, плечи, локти, запястья, грудной отдел, таз, колени, голеностоп.",
-            error: "Резкие рывки шеей и поясницей.",
-            video: "https://www.youtube.com/results?search_query=суставная+разминка+перед+тренировкой",
-            gif: "https://www.google.com/search?tbm=isch&q=суставная+разминка+в+картинках"
-          },
-          {
-            id: "w2",
-            name: "Скакалка в спокойном темпе",
-            gear: "Скакалка",
-            params: "2–3 минуты",
-            sets: 1,
-            tech: "Мягкие прыжки на носках, локти близко к корпусу, вращение кистями.",
-            error: "Высокие прыжки на всю стопу и размахивание всей рукой.",
-            video: "https://www.youtube.com/results?search_query=техника+прыжков+на+скакалке",
-            gif: "https://www.google.com/search?tbm=isch&q=jump+rope+technique+gif"
-          },
-          {
-            id: "w3",
-            name: "Специальная разминка",
-            gear: "Минимальный вес / без веса",
-            params: "1 × 12–15 повторений",
-            sets: 1,
-            tech: "Разминочный подход первого упражнения дня для настройки траектории.",
-            error: "Пропуск разминочного подхода перед рабочим весом.",
-            video: "",
-            gif: ""
-          }
-        ]
-      },
-      A: {
-        title: "Тренировка А: База, ноги и спина",
-        subtitle: "Квадрицепсы, бицепс бедра, ягодицы, спина и грудь",
-        exercises: [
-          {
-            id: "a1",
-            name: "Приседания с гантелями",
-            gear: "Гантели по 10 кг",
-            params: "3–4 × 10–12",
-            sets: 4,
-            tech: "Старт: стопы на ширине плеч, гантели у плеч. Вниз: отведение таза назад, колени по линии носков. Вверх: подъем за счет пятки и середины стопы.",
-            error: "Заваливание коленей внутрь, округление поясницы.",
-            video: "https://www.youtube.com/results?search_query=приседания+с+гантелями+техника",
-            gif: "https://www.google.com/search?tbm=isch&q=dumbbell+squat+gif"
-          },
-          {
-            id: "a2",
-            name: "Румынская тяга",
-            gear: "Штанга или 2 гантели по 10 кг",
-            params: "3–4 × 10–12",
-            sets: 4,
-            tech: "Старт: стойка прямая, колени мягкие. Вниз: отведение таза назад, снаряд скользит вдоль ног. Вверх: мощное сведение ягодиц.",
-            error: "Избыточный сгиб в коленях (превращение в присед), округление спины.",
-            video: "https://www.youtube.com/results?search_query=румынская+тяга+с+гантелями+техника",
-            gif: "https://www.google.com/search?tbm=isch&q=dumbbell+romanian+deadlift+gif"
-          },
-          {
-            id: "a3",
-            name: "Тяга в наклоне",
-            gear: "Штанга или 2 гантели по 10 кг",
-            params: "3–4 × 10–12",
-            sets: 4,
-            tech: "Старт: наклон корпуса 45–60°, спина прямая. Тяга: ведение локтей вдоль корпуса к поясу. Опускание: подконтрольное растяжение спины.",
-            error: "Тяга к груди за счет бицепса, рывки корпусом.",
-            video: "https://www.youtube.com/results?search_query=тяга+гантелей+в+наклоне+техника",
-            gif: "https://www.google.com/search?tbm=isch&q=dumbbell+bent+over+row+gif"
-          },
-          {
-            id: "a4",
-            name: "Жим гантелей лёжа",
-            gear: "Гантели по 10 кг",
-            params: "3 × 10–12",
-            sets: 3,
-            tech: "Старт: лежа на полу/скамье, гантели на уровне груди. Вверх: жим по дуге до сведения над грудью. Вниз: плавное опускание.",
-            error: "Локти разведены под 90° к корпусу (опасно для плеч).",
-            video: "https://www.youtube.com/results?search_query=жим+гантелей+лежа+на+полу+техника",
-            gif: "https://www.google.com/search?tbm=isch&q=dumbbell+floor+press+gif"
-          },
-          {
-            id: "a5",
-            name: "Планка на предплечьях",
-            gear: "Без инвентаря",
-            params: "3 × 30–45 сек",
-            sets: 3,
-            tech: "Локти под плечами, тело — прямая линия от макушки до пяток. Пресс и ягодицы напряжены.",
-            error: "Прогиб в пояснице или подъем таза вверх.",
-            video: "https://www.youtube.com/results?search_query=планка+на+предплечьях+техника",
-            gif: "https://www.google.com/search?tbm=isch&q=forearm+plank+exercise+gif"
-          },
-          {
-            id: "a6",
-            name: "Финишёр: Скакалка",
-            gear: "Скакалка",
-            params: "3 раунда × 1 мин (отдых 30 сек)",
-            sets: 3,
-            tech: "Ровный высокий темп, мягкое приземление на носки.",
-            error: "Задержка дыхания.",
-            video: "https://www.youtube.com/results?search_query=техника+прыжков+на+скакалке",
-            gif: "https://www.google.com/search?tbm=isch&q=jump+rope+technique+gif"
-          }
-        ]
-      },
-      B: {
-        title: "Тренировка Б: Плечи, руки и выносливость",
-        subtitle: "Дельтовидные мышцы, руки, выпады, пресс и ВИИТ",
-        exercises: [
-          {
-            id: "b1",
-            name: "Выпады назад",
-            gear: "Гантели 3 кг или 10 кг",
-            params: "3 × 10 на каждую ногу",
-            sets: 3,
-            tech: "Старт: стойка прямая. Назад: шаг назад, опускание до угла 90° в обоих коленях. Подъем: толчок передней ногой.",
-            error: "Колено передней ноги выходит далеко за носок.",
-            video: "https://www.youtube.com/results?search_query=выпады+назад+с+гантелями+техника",
-            gif: "https://www.google.com/search?tbm=isch&q=dumbbell+reverse+lunge+gif"
-          },
-          {
-            id: "b2",
-            name: "Армейский жим стоя",
-            gear: "Гантели 10 кг или штанга",
-            params: "3–4 × 8–12",
-            sets: 4,
-            tech: "Старт: снаряд на уровне плеч. Вверх: выжимание над головой без помощи ног. Вниз: плавный спуск к плечам.",
-            error: "Сильный прогиб в пояснице при подъеме веса.",
-            video: "https://www.youtube.com/results?search_query=армейский+жим+гантелей+стоя+техника",
-            gif: "https://www.google.com/search?tbm=isch&q=dumbbell+overhead+press+gif"
-          },
-          {
-            id: "b3",
-            name: "Махи в стороны",
-            gear: "Гантели по 3 кг",
-            params: "3–4 × 12–15",
-            sets: 4,
-            tech: "Старт: чуть согнутые локти, наклон корпуса 5°. Подъем локтей через стороны до параллели с полом.",
-            error: "Раскачка корпусом, подъем кистей выше локтей.",
-            video: "https://www.youtube.com/results?search_query=махи+гантелями+в+стороны+техника",
-            gif: "https://www.google.com/search?tbm=isch&q=dumbbell+lateral+raise+gif"
-          },
-          {
-            id: "b4",
-            name: "Суперсет: Бицепс + Трицепс",
-            gear: "Гантели по 3 кг",
-            params: "3 × 12–15",
-            sets: 3,
-            tech: "1) Сгибания на бицепс с супинацией, локти у корпуса. 2) Разгибания гантели из-за головы на трицепс.",
-            error: "Разведение локтей в стороны при трицепсе, раскачка при бицепсе.",
-            video: "https://www.youtube.com/results?search_query=сгибание+рук+с+гантелями+на+бицепс+техника",
-            gif: "https://www.google.com/search?tbm=isch&q=dumbbell+bicep+curl+tricep+extension+gif"
-          },
-          {
-            id: "b5",
-            name: "Велосипед на пресс",
-            gear: "Без инвентаря",
-            params: "3 × 15–20",
-            sets: 3,
-            tech: "Лежа на спине, поясница прижата к полу, поочередное подтягивание противоположного локтя к колену.",
-            error: "Тяга шеи руками, слишком быстрый бессистемный темп.",
-            video: "https://www.youtube.com/results?search_query=упражнение+велосипед+на+пресс+техника",
-            gif: "https://www.google.com/search?tbm=isch&q=bicycle+crunches+gif"
-          },
-          {
-            id: "b6",
-            name: "Финишёр: Интервалы со скакалкой",
-            gear: "Скакалка",
-            params: "6 циклов (20 сек быстро / 40 сек спокойно)",
-            sets: 6,
-            tech: "20 секунд максимального ускорения, 40 секунд спокойного шага или медленных прыжков.",
-            error: "Слишком быстрый старт в первых двух раундах.",
-            video: "https://www.youtube.com/results?search_query=интервалы+на+скакалке",
-            gif: "https://www.google.com/search?tbm=isch&q=jump+rope+hiit+gif"
-          }
-        ]
-      },
-      C: {
-        title: "Тренировка В: Цельный тонус и динамика",
-        subtitle: "Акцент на ягодичные, спину, грудь и плечевой пояс",
-        exercises: [
-          {
-            id: "c1",
-            name: "Гоблет-присед / Сумо",
-            gear: "1 гантель 10 кг",
-            params: "3–4 × 12–15",
-            sets: 4,
-            tech: "Широкая постановка ног, носки развернуты, гантель у груди. Присед с разведением коленей по направлению носков.",
-            error: "Сведение коленей внутрь, округление грудного отдела.",
-            video: "https://www.youtube.com/results?search_query=гоблет+присед+с+гантелью+техника",
-            gif: "https://www.google.com/search?tbm=isch&q=goblet+squat+gif"
-          },
-          {
-            id: "c2",
-            name: "Тяга гантели в упоре",
-            gear: "1 гантель 10 кг",
-            params: "3 × 10–12 на каждую руку",
-            sets: 3,
-            tech: "Упор рукой и коленом в диван/стул, спина параллельна полу. Тяга локтя вверх и назад к поясу.",
-            error: "Разворот корпуса вслед за весом.",
-            video: "https://www.youtube.com/results?search_query=тяга+одной+гантели+в+наклоне+в+упоре+техника",
-            gif: "https://www.google.com/search?tbm=isch&q=single+arm+dumbbell+row+gif"
-          },
-          {
-            id: "c3",
-            name: "Отжимания от пола",
-            gear: "Без инвентаря / с колен",
-            params: "3 × до запаса 2 повторения",
-            sets: 3,
-            tech: "Упор лежа, кисти чуть шире плеч, локти под 45° к корпусу. Опускание до касания грудью и мощный подъем.",
-            error: "Провисание таза или разведение локтей в стороны.",
-            video: "https://www.youtube.com/results?search_query=отжимания+от+пола+правильная+техника",
-            gif: "https://www.google.com/search?tbm=isch&q=push+up+exercise+gif"
-          },
-          {
-            id: "c4",
-            name: "Тяга к подбородку",
-            gear: "Гантели 3 кг или лёгкая штанга",
-            params: "3 × 12–15",
-            sets: 3,
-            tech: "Снаряд внизу на ширине плеч. Тяга вдоль тела, локти ведут движение строго вверх и в стороны.",
-            error: "Подъем кистей выше локтей, рывки спиной.",
-            video: "https://www.youtube.com/results?search_query=тяга+гантелей+к+подбородку+техника",
-            gif: "https://www.google.com/search?tbm=isch&q=dumbbell+upright+row+gif"
-          },
-          {
-            id: "c5",
-            name: "Ягодичный мостик",
-            gear: "Гантель 10 кг на бёдрах",
-            params: "3–4 × 15",
-            sets: 4,
-            tech: "Лежа на спине, ноги согнуты, гантель на бёдрах. Выталкивание таза вверх до прямой линии, пауза 1–2 сек вверху.",
-            error: "Чрезмерный прогиб в пояснице в верхней точке.",
-            video: "https://www.youtube.com/results?search_query=ягодичный+мостик+с+гантелью+техника",
-            gif: "https://www.google.com/search?tbm=isch&q=dumbbell+glute+bridge+gif"
-          },
-          {
-            id: "c6",
-            name: "Финишёр: Скакалка",
-            gear: "Скакалка",
-            params: "4 раунда × 45 сек (отдых 45 сек)",
-            sets: 4,
-            tech: "Средний-высокий темп 45 секунд, 45 секунд спокойное восстановление дыхания.",
-            error: "Потеря ритма и прыжки на пятки.",
-            video: "https://www.youtube.com/results?search_query=техника+прыжков+на+скакалке",
-            gif: "https://www.google.com/search?tbm=isch&q=jump+rope+technique+gif"
-          }
-        ]
-      }
-    };
-
-    let currentDay = "warmup";
-    let state = JSON.parse(localStorage.getItem("workoutAppState_v1")) || {
-      checks: {},
-      history: [],
-      measurements: []
-    };
-
-    function saveState() {
-      localStorage.setItem("workoutAppState_v1", JSON.stringify(state));
-      document.getElementById("completedCount").textContent = "Выполнено: " + state.history.length;
-    }
-
-    function renderWorkout() {
-      const container = document.getElementById("workoutContent");
-      if (currentDay === "rules") {
-        container.innerHTML = `
-          <div class="card">
-            <h2 style="margin-top:0;font-size:17px;">📋 Инвентарь и правила</h2>
-            <p style="font-size:14px;color:#cbd5e1;line-height:1.5;">
-              <b>Инвентарь:</b> скакалка, 2 гантели по 3 кг, 2 сборные гантели по 10 кг (собираются в штангу до 20 кг).<br><br>
-              <b>График:</b> 3 тренировки в неделю (например, Пн / Ср / Пт) по 35–45 минут.<br><br>
-              <b>Недели 1–2 (Адаптация):</b> работайте с запасом в 2–3 повторения до отказа (RIR 2–3). Отдых между подходами — 60–90 сек.<br><br>
-              <b>С 3-й недели (Прогрессия):</b> при уверенном выполнении верхней границы повторений добавляйте вес (1–2 кг на сборные гантели/штангу) или сокращайте отдых.
-            </p>
-          </div>
-        `;
-        return;
-      }
-
-      const dayData = PROGRAM[currentDay];
-      let html = `
-        <div class="card" style="background:linear-gradient(135deg,#1e293b,#0f172a);">
-          <h2 style="margin:0 0 4px 0;font-size:17px;">${dayData.title}</h2>
-          <div style="font-size:13px;color:var(--muted);">${dayData.subtitle}</div>
-        </div>
-      `;
-
-      dayData.exercises.forEach(ex => {
-        let setsHtml = "";
-        for (let i = 1; i <= ex.sets; i++) {
-          const key = `${ex.id}_${i}`;
-          const done = !!state.checks[key];
-          setsHtml += `<button class="set-btn ${done ? "done" : ""}" onclick="toggleSet('${key}')">${i}</button>`;
-        }
-
-        const linksHtml = ex.video ? `
-          <div class="links-row">
-            <a class="link-btn" href="${ex.video}" target="_blank" rel="noopener">▶ Видео (YouTube)</a>
-            <a class="link-btn" href="${ex.gif}" target="_blank" rel="noopener">🎞 GIF / Схемы</a>
-          </div>
-        ` : "";
-
-        html += `
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 class="ex-title">${ex.name}</h3>
-                <div class="ex-meta">${ex.gear} • ${ex.params}</div>
-              </div>
-            </div>
-            <div style="font-size:12px;color:var(--muted);">Отметьте выполненные подходы:</div>
-            <div class="sets-row">${setsHtml}</div>
-            <div class="tech-block">
-              <p><b>Техника:</b> ${ex.tech}</p>
-              <p class="err-text"><b>Ошибка:</b> ${ex.error}</p>
-            </div>
-            ${linksHtml}
-          </div>
-        `;
-      });
-
-      if (currentDay !== "warmup") {
-        html += `<button class="primary-btn" onclick="finishWorkout('${dayData.title}')">✅ Завершить и записать тренировку</button>`;
-      }
-
-      container.innerHTML = html;
-    }
-
-    function toggleSet(key) {
-      state.checks[key] = !state.checks[key];
-      saveState();
-      renderWorkout();
-    }
-
-    function finishWorkout(title) {
-      const now = new Date();
-      const dateStr = now.toLocaleDateString("ru-RU") + " " + now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-      state.history.unshift({ date: dateStr, title });
-      // Clear checks for current day
-      PROGRAM[currentDay].exercises.forEach(ex => {
-        for (let i = 1; i <= ex.sets; i++) {
-          delete state.checks[`${ex.id}_${i}`];
-        }
-      });
-      saveState();
-      renderWorkout();
-      alert("Тренировка записана в журнал!");
-    }
-
-    function resetCurrentChecks() {
-      state.checks = {};
-      saveState();
-      renderWorkout();
-    }
-
-    // Measurements
-    function saveMeasurement() {
-      const date = document.getElementById("mDate").value || new Date().toISOString().slice(0, 10);
-      const weight = document.getElementById("mWeight").value;
-      const shoulders = document.getElementById("mShoulders").value;
-      const chest = document.getElementById("mChest").value;
-      const waist = document.getElementById("mWaist").value;
-
-      if (!weight && !shoulders && !chest && !waist) {
-        alert("Введите хотя бы один показатель.");
-        return;
-      }
-
-      state.measurements.unshift({ id: Date.now(), date, weight, shoulders, chest, waist });
-      saveState();
-      renderMeasurements();
-      ["mWeight", "mShoulders", "mChest", "mWaist"].forEach(id => document.getElementById(id).value = "");
-    }
-
-    function deleteMeasurement(id) {
-      state.measurements = state.measurements.filter(m => m.id !== id);
-      saveState();
-      renderMeasurements();
-    }
-
-    function renderMeasurements() {
-      const tbody = document.getElementById("measurementsBody");
-      if (!state.measurements.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:16px;">Замеров пока нет</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = state.measurements.map(m => `
-        <tr>
-          <td>${m.date}</td>
-          <td>${m.weight ? m.weight + " кг" : "—"}</td>
-          <td>${m.shoulders ? m.shoulders + " см" : "—"}</td>
-          <td>${m.chest ? m.chest + " см" : "—"}</td>
-          <td>${m.waist ? m.waist + " см" : "—"}</td>
-          <td><button class="secondary-btn" style="padding:4px 8px;color:var(--danger);" onclick="deleteMeasurement(${m.id})">✕</button></td>
-        </tr>
-      `).join("");
-    }
-
-    function renderHistory() {
-      const list = document.getElementById("workoutHistoryList");
-      if (!state.history.length) {
-        list.innerHTML = `<p style="color:var(--muted);font-size:14px;">Завершённых тренировок пока нет. Отмечайте подходы и нажимайте «Завершить» в конце занятия.</p>`;
-        return;
-      }
-      list.innerHTML = state.history.map(item => `
-        <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <div>
-            <div style="font-size:14px;font-weight:600;">${item.title}</div>
-            <div style="font-size:12px;color:var(--muted);">${item.date}</div>
-          </div>
-          <span class="badge">Готово</span>
-        </div>
-      `).join("");
-    }
-
-    // Navigation
-    document.getElementById("dayTabs").addEventListener("click", (e) => {
-      if (!e.target.classList.contains("tab-btn")) return;
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      e.target.classList.add("active");
-      currentDay = e.target.dataset.day;
-      renderWorkout();
-    });
-
-    function switchSection(section, btn) {
-      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      ["workouts", "body", "history"].forEach(s => {
-        document.getElementById("view-" + s).classList.toggle("hidden", s !== section);
-      });
-      if (section === "body") renderMeasurements();
-      if (section === "history") renderHistory();
-    }
-
-    // Timer
-    let timerInterval = null;
-    let remainingSeconds = 60;
-
-    function updateTimerUI() {
-      const m = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
-      const s = String(remainingSeconds % 60).padStart(2, "0");
-      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
-    }
-
-    function startTimer(sec) {
-      clearInterval(timerInterval);
-      remainingSeconds = sec;
-      updateTimerUI();
-      timerInterval = setInterval(() => {
-        remainingSeconds--;
-        updateTimerUI();
-        if (remainingSeconds <= 0) {
-          clearInterval(timerInterval);
-          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-        }
-      }, 1000);
-    }
-
-    function stopTimer() {
-      clearInterval(timerInterval);
-    }
-
-    // Init
-    document.getElementById("mDate").value = new Date().toISOString().slice(0, 10);
-    saveState();
-    renderWorkout();
-  </script>
+  <script src="js/phrases.js"></script>
+  <script src="js/illustrations.js"></script>
+  <script src="js/programs.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

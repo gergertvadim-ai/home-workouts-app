@@ -1,7 +1,7 @@
 {
   "name": "home-workouts-app",
-  "version": "1.0.0",
-  "description": "Home Workouts & Body Tracker Android App",
+  "version": "2.0.0",
+  "description": "Apple Fitness Style Home Workouts & Body Tracker",
   "private": true,
   "dependencies": {
     "@capacitor/android": "^6.2.0",
